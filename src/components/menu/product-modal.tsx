@@ -57,6 +57,15 @@ export function ProductModal({
     const group = product.optionGroups?.find((entry) => entry.id === groupId);
     if (!group) return;
     setError("");
+    const selected = selections.find((selection) => selection.groupId === groupId)?.optionIds ?? [];
+    if (
+      group.type === "multi" &&
+      !selected.includes(optionId) &&
+      selected.length >= (group.maxSelections ?? group.options.length)
+    ) {
+      setError(`Choose up to ${group.maxSelections ?? group.options.length} options for ${group.name}.`);
+      return;
+    }
     setSelections((current) => {
       const existing = current.find((selection) => selection.groupId === groupId);
       if (group.type === "single") {

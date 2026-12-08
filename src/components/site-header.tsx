@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BUSINESS } from "@/data/business";
+import { BUSINESS, formatOpeningHours, isBusinessOpenNow } from "@/data/business";
 import { useCart } from "@/components/cart/cart-provider";
 import { CartDrawer } from "@/components/cart/cart-drawer";
 import { Bag, MapPin, MenuIcon, Phone, X } from "@/components/icons";
@@ -16,9 +16,20 @@ const NAV = [
 
 export function SiteHeader() {
   const { itemCount, openCart, menuById } = useCart();
-  const links = NAV.filter((item) => item.href !== "/#value" || menuById.has("babinda-smash-value-meal"));
+  const links = NAV.filter(
+    (item) =>
+      item.href !== "/#value" || menuById.has("babinda-smash-value-meal"),
+  );
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const updateOpeningStatus = () => setIsOpen(isBusinessOpenNow());
+    updateOpeningStatus();
+    const interval = window.setInterval(updateOpeningStatus, 60_000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -39,8 +50,14 @@ export function SiteHeader() {
       <div className="bg-ink text-paper">
         <div className="container-x flex h-9 items-center justify-between gap-4 text-[10px] font-bold uppercase tracking-[0.16em]">
           <span className="flex items-center gap-2 text-mango">
-            <span className="inline-block size-1.5 animate-pulse-soft rounded-full bg-mango" />
-            Open 7 days · 8am–8pm
+            <span
+              aria-label={isOpen === null ? "Checking opening status" : isOpen ? "Open now" : "Closed now"}
+              className={`inline-block size-1.5 rounded-full ${
+                isOpen === null ? "bg-muted" : isOpen ? "bg-leaf" : "bg-flame"
+              }`}
+            />
+            {isOpen === null ? "Checking hours" : isOpen ? "Open now" : "Closed now"} ·{" "}
+            {formatOpeningHours(BUSINESS.hours[0].open, BUSINESS.hours[0].close)}
           </span>
           <span className="hidden items-center gap-2 text-paper/80 sm:flex">
             <MapPin className="size-3.5" />
@@ -65,8 +82,13 @@ export function SiteHeader() {
       >
         <div className="container-x flex h-[74px] items-center justify-between gap-4">
           <Link href="/" className="group flex items-center gap-3">
-            <span aria-hidden="true" className="relative flex size-10 items-center justify-center rounded-full border-2 border-ink bg-linear-to-b from-mango to-[#e86f2d] transition group-hover:rotate-[-8deg]">
-              <span className="font-display text-lg font-extrabold leading-none">B</span>
+            <span
+              aria-hidden="true"
+              className="relative flex size-10 items-center justify-center rounded-full border-2 border-ink bg-linear-to-b from-mango to-[#e86f2d] transition group-hover:rotate-[-8deg]"
+            >
+              <span className="font-display text-lg font-extrabold leading-none">
+                B
+              </span>
               <span className="absolute -right-1 -top-1 size-3 rounded-full border-2 border-ink bg-flame" />
             </span>
             <span className="leading-none">
@@ -123,7 +145,9 @@ export function SiteHeader() {
       {mobileOpen ? (
         <div className="fixed inset-0 z-50 flex flex-col bg-cream lg:hidden">
           <div className="container-x flex h-[74px] items-center justify-between border-b border-line">
-            <span className="font-display text-xl font-extrabold uppercase">Babinda</span>
+            <span className="font-display text-xl font-extrabold uppercase">
+              Babinda
+            </span>
             <button
               type="button"
               onClick={() => setMobileOpen(false)}
@@ -145,7 +169,11 @@ export function SiteHeader() {
                 <span className="serif text-xl text-flame">0{index + 1}</span>
               </Link>
             ))}
-            <Link href="/menu" className="btn btn-primary mt-8 w-full" onClick={() => setMobileOpen(false)}>
+            <Link
+              href="/menu"
+              className="btn btn-primary mt-8 w-full"
+              onClick={() => setMobileOpen(false)}
+            >
               Order pickup
             </Link>
           </nav>

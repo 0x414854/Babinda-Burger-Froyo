@@ -48,13 +48,18 @@ export const getMenuEntries = cache(async (): Promise<MenuEntry[]> => {
     availability: product.orderable ? "online" : "in_store",
     image: null,
     imageAlt: product.imageAlt,
+    optionGroups: product.optionGroups ?? [],
   }]));
   for (const edit of await readMenuEdits()) {
     if (edit.deleted) {
       entries.delete(edit.id);
       continue;
     }
-    const settings = menuSettingsSchema.safeParse(edit.settings);
+    const original = MENU_BY_ID.get(edit.id);
+    const settings = menuSettingsSchema.safeParse({
+      ...edit.settings,
+      optionGroups: edit.settings.optionGroups ?? original?.optionGroups ?? [],
+    });
     if (!settings.success) {
       console.error(`[menu:load] Ignoring invalid saved edit for ${edit.id}`, settings.error.issues);
       continue;
@@ -82,6 +87,7 @@ export const getPublicMenu = cache(async (): Promise<MenuProduct[]> => {
           : undefined,
       image: entry.image ?? original?.image ?? "/images/menu/photo-placeholder.webp",
       imageAlt: entry.imageAlt || original?.imageAlt || entry.name,
+      optionGroups: entry.optionGroups ?? [],
       orderable: entry.availability === "online",
       soldOut: entry.availability === "sold_out",
     };

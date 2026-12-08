@@ -34,7 +34,7 @@ With no environment variables:
 
 - Orders are written to `.data/orders.json` (git-ignored).
 - Emails are written to `.data/outbox.log` and logged to the server console.
-- The admin password is `babinda-dev` (development only). The login page shows this
+- The admin password is `` (development only). The login page shows this
   hint only when `NODE_ENV !== "production"` and `ADMIN_PASSWORD` is unset.
 
 ### Admin
@@ -43,12 +43,14 @@ With no environment variables:
 - Dashboard: `/admin`
 - Order detail: `/admin/orders/[id]`. Staff can also update the status directly in the order list.
 - Menu: `/admin/menu`. Add items, edit names, descriptions, categories and prices,
-  upload a dish photo, delete an item, and switch between online, in-store only,
-  sold out and hidden. Photos are cropped square, converted to WebP and shown on
-  the public menu automatically. Sold-out items remain visible; deleted items are
-  removed from the public menu and new orders, while past orders retain their
-  saved prices and item names. The **Orders** link shows the pending order count
-  while staff are in the menu area, updating every 2 seconds.
+  manage customer choice groups and priced options, upload a dish photo, delete
+  an item, and switch between online, in-store only, sold out and hidden. Choice
+  groups can be required or optional, single- or multi-select, and can set a
+  maximum number of selections. Photos are cropped square, converted to WebP and
+  shown on the public menu automatically. Sold-out items remain visible; deleted
+  items are removed from the public menu and new orders, while past orders retain
+  their saved prices and item names. The **Orders** link shows the pending order
+  count while staff are in the menu area, updating every 2 seconds.
 - Password: `/admin/password` changes the admin password. The login page also has
   a **Forgot password?** link that emails a one-time reset link valid for one hour.
   The new password is stored as a scrypt hash, not in plain text.
@@ -68,16 +70,16 @@ for local development only.
 
 See `.env.example`. Required for a real deployment:
 
-| Variable | Purpose |
-| --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL used in emails and metadata |
-| `ADMIN_PASSWORD` | Initial staff login password (10+ characters; change it from `/admin/password` after launch) |
-| `ADMIN_SESSION_SECRET` | Secret used to sign admin cookies (32+ random bytes) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used to read/write orders, menu edits and menu photos |
-| `RESEND_API_KEY` | Resend API key |
-| `ORDER_EMAIL_FROM` | Verified Resend sender, e.g. `Babinda Burgers <orders@…>` |
-| `ORDER_EMAIL_TO` | Inbox that receives new-order alerts |
+| Variable                    | Purpose                                                                                      |
+| --------------------------- | -------------------------------------------------------------------------------------------- |
+| `NEXT_PUBLIC_SITE_URL`      | Canonical URL used in emails and metadata                                                    |
+| `ADMIN_PASSWORD`            | Initial staff login password (10+ characters; change it from `/admin/password` after launch) |
+| `ADMIN_SESSION_SECRET`      | Secret used to sign admin cookies (32+ random bytes)                                         |
+| `NEXT_PUBLIC_SUPABASE_URL`  | Supabase project URL                                                                         |
+| `SUPABASE_SERVICE_ROLE_KEY` | Server-only key used to read/write orders, menu edits and menu photos                        |
+| `RESEND_API_KEY`            | Resend API key                                                                               |
+| `ORDER_EMAIL_FROM`          | Verified Resend sender, e.g. `Babinda Burgers <orders@…>`                                    |
+| `ORDER_EMAIL_TO`            | Inbox that receives new-order alerts                                                         |
 
 Run `supabase/schema.sql` in the Supabase SQL editor (also run it when upgrading
 an existing deployment to add the `deleted` column to `menu_edits` and the
@@ -161,11 +163,11 @@ Researched 4–6 December 2026 from public sources. **Re-confirm before launch.*
   brisket) and wings (House BBQ Glaze, Chilli Salt). These are shown as
   in-store/ask-us because no public online price was available.
 
-### Opening hours — conflicting public sources
+### Opening hours
 
-The Facebook page and most listings state **open 7 days, 8am–8pm**. At least one
-directory listed Mon–Fri 10am–8pm and weekends 8am–8pm. This build uses **8am–8pm
-daily** and documents the conflict here. Confirm with the owner.
+The owner-supplied hours for this build are **10am–8pm daily** in
+`Australia/Brisbane` time. The site header's open/closed indicator uses these hours
+and the Queensland local weekday, regardless of the visitor's time zone.
 
 ### Menu
 

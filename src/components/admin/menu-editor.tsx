@@ -3,10 +3,22 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { MENU_CATEGORIES } from "@/data/menu";
+import { MENU_CATEGORIES, type MenuOptionGroup } from "@/data/menu";
 import { MENU_AVAILABILITIES, MENU_AVAILABILITY_LABELS, menuSettingsSchema, type MenuEntry } from "@/lib/menu-settings";
 
 const PHOTO_PLACEHOLDER = "/images/menu/photo-placeholder.webp";
+
+function makeOptionId(name: string) {
+  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  return `${slug || "option"}-${crypto.randomUUID().slice(0, 8)}`;
+}
+
+function priceToCents(value: string) {
+  const price = value.trim().replace(",", ".");
+  if (!price) return 0;
+  if (!/^\d{1,3}(\.\d{1,2})?$/.test(price)) return null;
+  return Math.round(Number(price) * 100);
+}
 
 export function MenuEditor({
   entry,
@@ -31,6 +43,20 @@ export function MenuEditor({
   );
   const [imageAlt, setImageAlt] = useState(entry?.imageAlt || previewImageAlt || "");
   const [uploading, setUploading] = useState(false);
+  const [optionGroups, setOptionGroups] = useState<MenuOptionGroup[]>(entry?.optionGroups ?? []);
+
+  function updateOptionGroup(index: number, update: (group: MenuOptionGroup) => MenuOptionGroup) {
+    setOptionGroups((groups) => groups.map((group, groupIndex) => groupIndex === index ? update(group) : group));
+    setSaved(false);
+  }
+
+  function addOptionGroup() {
+    setOptionGroups((groups) => [
+      ...groups,
+      { id: makeOptionId("choice"), name: "", type: "single", required: false, options: [] },
+    ]);
+    setSaved(false);
+  }
 
   async function uploadPhoto(file: File) {
     setError("");
@@ -75,6 +101,7 @@ export function MenuEditor({
       availability: fields.get("availability"),
       image: usePlaceholder ? PHOTO_PLACEHOLDER : image,
       imageAlt: fields.get("imageAlt") || imageAlt,
+      optionGroups,
     });
     if (!settings.success) {
       setError(settings.error.issues[0].message);
@@ -146,6 +173,127 @@ export function MenuEditor({
             Hidden items are removed from the public menu. Online items need a price.
           </span>
         </div>
+        <section className="sm:col-span-2" aria-labelledby="custom-options-heading">
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 id="custom-options-heading" className="label">Customer choices</h2>
+              <p className="mt-1 text-xs leading-relaxed text-muted">
+                Add required choices, optional extras or ingredients customers can leave out.
+              </p>
+            </div>
+            <button type="button" className="rounded-full border border-ink px-3 py-2 text-xs font-bold hover:bg-ink hover:text-paper disabled:opacity-50" disabled={optionGroups.length >= 12} onClick={addOptionGroup}>
+              Add choice group
+            </button>
+          </div>
+          {optionGroups.length === 0 ? (
+            <p className="mt-3 rounded-xl border border-dashed border-line px-4 py-5 text-sm text-muted">
+              No custom choices for this item.
+            </p>
+          ) : (
+            <div className="mt-4 space-y-4">
+              {optionGroups.map((group, groupIndex) => (
+                <fieldset key={group.id} className="min-w-0 space-y-3 rounded-xl border border-line p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <legend className="label">Choice group {groupIndex + 1}</legend>
+                    <button
+                      type="button"
+                      className="text-xs font-bold text-flame hover:underline"
+                      onClick={() => {
+                        setOptionGroups((groups) => groups.filter((_, index) => index !== groupIndex));
+                        setSaved(false);
+                      }}
+                    >
+                      Remove group
+                    </button>
+                  </div>
+                  <label className="block">
+                    <span className="label">Group name</span>
+                    <input className="field" required maxLength={100} value={group.name} placeholder="Choose a flavour" onChange={(event) => updateOptionGroup(groupIndex, (current) => ({ ...current, name: event.target.value }))} />
+                  </label>
+                  <label className="block">
+                    <span className="label">Description (optional)</span>
+                    <input className="field" maxLength={300} value={group.description ?? ""} placeholder="Choose one option" onChange={(event) => updateOptionGroup(groupIndex, (current) => ({ ...current, description: event.target.value }))} />
+                  </label>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <label>
+                      <span className="label">Selection type</span>
+                      <select className="field" value={group.type} onChange={(event) => updateOptionGroup(groupIndex, (current) => ({
+                        ...current,
+                        type: event.target.value as MenuOptionGroup["type"],
+                        maxSelections: event.target.value === "single" ? undefined : current.maxSelections,
+                      }))}>
+                        <option value="single">Choose one</option>
+                        <option value="multi">Choose multiple</option>
+                      </select>
+                    </label>
+                    <label className="flex min-h-[3.25rem] items-center gap-2 self-end rounded-xl border border-line px-3 py-3 text-sm font-semibold">
+                      <input type="checkbox" className="size-4 accent-flame" checked={Boolean(group.required)} onChange={(event) => updateOptionGroup(groupIndex, (current) => ({ ...current, required: event.target.checked }))} />
+                      Customer must choose
+                    </label>
+                  </div>
+                  {group.type === "multi" ? (
+                    <label className="block max-w-xs">
+                      <span className="label">Maximum choices (optional)</span>
+                      <input className="field" type="number" min={1} max={Math.max(group.options.length, 1)} value={group.maxSelections ?? ""} placeholder={String(group.options.length || 1)} onChange={(event) => updateOptionGroup(groupIndex, (current) => ({
+                        ...current,
+                        maxSelections: event.target.value ? Number(event.target.value) : undefined,
+                      }))} />
+                    </label>
+                  ) : null}
+                  <div className="space-y-2">
+                    <p className="label">Options and extra prices (AUD)</p>
+                    {group.options.map((option, optionIndex) => (
+                      <div key={option.id} className="grid items-end gap-2 sm:grid-cols-[1fr_9rem_auto]">
+                        <label>
+                          <span className="sr-only">Option name</span>
+                          <input className="field" required maxLength={100} value={option.name} placeholder="Option name" onChange={(event) => updateOptionGroup(groupIndex, (current) => ({
+                            ...current,
+                            options: current.options.map((item, index) => index === optionIndex ? { ...item, name: event.target.value } : item),
+                          }))} />
+                        </label>
+                        <label>
+                          <span className="sr-only">Extra price in dollars</span>
+                          <input className="field" inputMode="decimal" value={(option.priceCents / 100).toFixed(2)} aria-label={`Extra price for ${option.name || "option"} in AUD`} onChange={(event) => {
+                            const cents = priceToCents(event.target.value);
+                            if (cents === null) return;
+                            updateOptionGroup(groupIndex, (current) => ({
+                              ...current,
+                              options: current.options.map((item, index) => index === optionIndex ? { ...item, priceCents: cents } : item),
+                            }));
+                          }} />
+                        </label>
+                        <button
+                          type="button"
+                          className="rounded-full border border-line px-3 py-2.5 text-xs font-bold text-flame hover:border-flame"
+                          aria-label={`Remove ${option.name || "option"}`}
+                          onClick={() => updateOptionGroup(groupIndex, (current) => ({
+                            ...current,
+                            options: current.options.filter((_, index) => index !== optionIndex),
+                            maxSelections: current.maxSelections === current.options.length ? undefined : current.maxSelections,
+                          }))}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ))}
+                    <button
+                      type="button"
+                      className="rounded-full border border-line px-3 py-2 text-xs font-bold hover:border-ink"
+                      disabled={group.options.length >= 20}
+                      onClick={() => updateOptionGroup(groupIndex, (current) => ({
+                        ...current,
+                        options: [...current.options, { id: makeOptionId("option"), name: "", priceCents: 0 }],
+                        maxSelections: current.maxSelections === current.options.length ? undefined : current.maxSelections,
+                      }))}
+                    >
+                      Add option
+                    </button>
+                  </div>
+                </fieldset>
+              ))}
+            </div>
+          )}
+        </section>
         <div className="sm:col-span-2">
           <span className="label">Dish photo</span>
           <div className="mt-2 grid gap-4 sm:grid-cols-[9rem_1fr] sm:items-start">

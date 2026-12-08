@@ -3,8 +3,8 @@
  *
  * Sources checked 6 December 2026:
  * - Babinda Visitor Information Centre — address, phone, email and tagline.
- * - Babinda Burgers & Froyo Facebook page — "open 7 days a week from 8AM–8PM",
- *   "proudly locally owned", rotating froyo flavours and current specials.
+ * - Babinda Burgers & Froyo Facebook page — "proudly locally owned", rotating
+ *   froyo flavours and current specials.
  * - Google reviews — current rating snapshot supplied for the site: 4.8 from
  *   113 reviews.
  * - Public menu imagery — current menu items, descriptions and prices.
@@ -97,8 +97,22 @@ export type BusinessHour = {
 };
 
 export function isBusinessOpenNow(date = new Date()) {
+  const weekday = new Intl.DateTimeFormat("en-AU", {
+    timeZone: BUSINESS.ordering.timeZone,
+    weekday: "long",
+  }).format(date);
+  const hours = BUSINESS.hours.find((day) => day.day === weekday);
+  if (!hours) return false;
+
   const minutes = getBusinessMinutes(date);
-  return minutes >= 8 * 60 && minutes < 20 * 60;
+  const [openHour, openMinute] = hours.open.split(":").map(Number);
+  const [closeHour, closeMinute] = hours.close.split(":").map(Number);
+  const opensAt = openHour * 60 + openMinute;
+  const closesAt = closeHour * 60 + closeMinute;
+
+  return closesAt > opensAt
+    ? minutes >= opensAt && minutes < closesAt
+    : minutes >= opensAt || minutes < closesAt;
 }
 
 export function getBusinessMinutes(date = new Date()) {

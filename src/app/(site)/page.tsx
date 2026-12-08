@@ -24,7 +24,11 @@ export const metadata: Metadata = {
     "Smash burgers, crispy chips and tropical frozen yoghurt at 103 Munro Street, Babinda. Order takeaway pickup online, seven days a week.",
 };
 
-const signatures = ["daintree-aussie", "mirriwinni-fried-chicken", "boulders-smashed-beef"];
+const signatures = [
+  "daintree-aussie",
+  "mirriwinni-fried-chicken",
+  "boulders-smashed-beef",
+];
 
 const reviews = [
   {
@@ -93,8 +97,23 @@ function Stamp() {
             d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"
           />
         </defs>
-        <circle cx="60" cy="60" r="58" fill="#ffb703" stroke="#12160e" strokeWidth="2" />
-        <circle cx="60" cy="60" r="33" fill="none" stroke="#12160e" strokeWidth="1" strokeDasharray="2 4" />
+        <circle
+          cx="60"
+          cy="60"
+          r="58"
+          fill="#ffb703"
+          stroke="#12160e"
+          strokeWidth="2"
+        />
+        <circle
+          cx="60"
+          cy="60"
+          r="33"
+          fill="none"
+          stroke="#12160e"
+          strokeWidth="1"
+          strokeDasharray="2 4"
+        />
         <text
           fill="#12160e"
           fontSize="9.4"
@@ -202,7 +221,6 @@ export default async function HomePage() {
       />
       {/* HERO */}
       <section className="van-hero relative overflow-hidden pb-12 pt-8 text-paper md:pb-20 md:pt-14">
-
         <div className="container-x relative grid items-center gap-10 md:grid-cols-[1.05fr_0.95fr] md:gap-7">
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-3">
@@ -218,8 +236,7 @@ export default async function HomePage() {
 
             <h1 className="display-hero van-hero-title mt-6">
               Best in
-              <br />{" "}
-              <span className="van-hero-highlight">The Tropics.</span>
+              <br /> <span className="van-hero-highlight">The Tropics.</span>
             </h1>
 
             <p className="mt-7 max-w-[46ch] text-base leading-relaxed text-paper/85 md:text-lg">
@@ -234,26 +251,35 @@ export default async function HomePage() {
               <Link href="/menu" className="btn btn-mango">
                 Order pickup <ArrowRight />
               </Link>
-              <Link href="/#visit" className="btn border border-paper/55 text-paper hover:border-paper hover:bg-paper hover:text-ink">
+              <Link
+                href="/#visit"
+                className="btn border border-paper/55 text-paper hover:border-paper hover:bg-paper hover:text-ink"
+              >
                 Find the shop <MapPin />
               </Link>
             </div>
 
             <div className="mt-9 grid max-w-lg grid-cols-3 gap-3 border-t border-paper/25 pt-6">
               <div>
-                <p className="font-display text-2xl font-extrabold leading-none">8am</p>
+                <p className="font-display text-2xl font-extrabold leading-none">
+                  10am
+                </p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/75">
                   Doors open
                 </p>
               </div>
               <div className="border-x border-paper/25 px-3 sm:px-4">
-                <p className="font-display text-2xl font-extrabold leading-none">15 min</p>
+                <p className="font-display text-2xl font-extrabold leading-none">
+                  15 min
+                </p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/75">
                   Pickup slots
                 </p>
               </div>
               <div className="pl-1">
-                <p className="font-display text-2xl font-extrabold leading-none">$0</p>
+                <p className="font-display text-2xl font-extrabold leading-none">
+                  $0
+                </p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em] text-paper/75">
                   Booking fees
                 </p>
@@ -283,7 +309,9 @@ export default async function HomePage() {
 
             {classic?.orderable ? (
               <div className="absolute -right-1 top-5 max-w-[68%] rotate-[6deg] rounded-2xl border-2 border-ink bg-mango px-3 py-2 text-ink shadow-[4px_4px_0_#12160e] sm:-right-3 sm:top-8 sm:px-4 sm:py-3 md:-right-5">
-                <p className="eyebrow text-ink">The classic · {formatMenuPrice(classic)}</p>
+                <p className="eyebrow text-ink">
+                  The classic · {formatMenuPrice(classic)}
+                </p>
                 <p className="mt-0.5 font-display text-sm font-extrabold leading-none sm:text-lg">
                   {classic.name}
                 </p>
@@ -309,7 +337,9 @@ export default async function HomePage() {
                 <h2 className="display-xl mt-4 max-w-[14ch]">
                   Order the
                   <br />
-                  <span className="serif normal-case text-flame">good stuff.</span>
+                  <span className="serif normal-case text-flame">
+                    good stuff.
+                  </span>
                 </h2>
               </div>
               <Link
@@ -364,7 +394,11 @@ export default async function HomePage() {
                         {product.description}
                       </p>
                       <p className="mt-auto pt-4 text-[10px] font-extrabold uppercase tracking-[0.16em] text-flame">
-                        {product.soldOut ? "Sold out" : product.orderable ? "Customise & add →" : "In store only"}
+                        {product.soldOut
+                          ? "Sold out"
+                          : product.orderable
+                            ? "Customise & add →"
+                            : "In store only"}
                       </p>
                     </div>
                   </Link>
@@ -376,19 +410,25 @@ export default async function HomePage() {
       </section>
 
       {/* STORY / FROYO */}
-      <section id="froyo" className="scroll-mt-24 bg-leaf py-16 text-paper md:py-24">
+      <section
+        id="froyo"
+        className="scroll-mt-24 bg-leaf py-16 text-paper md:py-24"
+      >
         <div className="container-x grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
           <Reveal className="order-2 lg:order-1">
             <p className="eyebrow text-lime">The sweet finish</p>
             <h2 className="display-xl mt-4">
               Froyo
               <br />
-              <span className="serif normal-case text-mango">in the tropics.</span>
+              <span className="serif normal-case text-mango">
+                in the tropics.
+              </span>
             </h2>
             <p className="mt-6 max-w-[44ch] text-sm leading-relaxed text-paper/70 md:text-base">
-              Creamy self-serve frozen yoghurt with a rotating flavour board and a
-              toppings bar built for hot Queensland afternoons. Original and coconut
-              are the constants; salted caramel and friends rotate through.
+              Creamy self-serve frozen yoghurt with a rotating flavour board and
+              a toppings bar built for hot Queensland afternoons. Original and
+              coconut are the constants; salted caramel and friends rotate
+              through.
             </p>
             <ul className="mt-7 grid gap-2 sm:grid-cols-2">
               {[
@@ -428,7 +468,9 @@ export default async function HomePage() {
                 />
               </div>
               <div className="absolute -bottom-6 -right-3 rotate-[5deg] rounded-2xl border-2 border-ink bg-mango px-5 py-4 text-ink shadow-[5px_5px_0_#12160e] md:right-6">
-                <p className="font-display text-2xl font-extrabold leading-none">Rotating</p>
+                <p className="font-display text-2xl font-extrabold leading-none">
+                  Rotating
+                </p>
                 <p className="text-[10px] font-extrabold uppercase tracking-[0.16em]">
                   flavour board
                 </p>
@@ -449,8 +491,8 @@ export default async function HomePage() {
                   Three steps to a better lunch.
                 </h2>
                 <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-muted">
-                  Order ahead for pickup. We cook fresh, you collect at the counter,
-                  and the only queue you join is the one for froyo.
+                  Order ahead for pickup. We cook fresh, you collect at the
+                  counter, and the only queue you join is the one for froyo.
                 </p>
                 <Link href="/menu" className="btn btn-primary mt-6">
                   Start an order <ArrowRight />
@@ -485,7 +527,9 @@ export default async function HomePage() {
                     <h3 className="mt-8 font-display text-lg font-extrabold uppercase leading-tight tracking-[-0.03em]">
                       {step.title}
                     </h3>
-                    <p className="mt-2 text-[12px] leading-relaxed text-muted">{step.copy}</p>
+                    <p className="mt-2 text-[12px] leading-relaxed text-muted">
+                      {step.copy}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -531,8 +575,8 @@ export default async function HomePage() {
             <ReviewCards reviews={reviews} />
           </div>
           <p className="mt-4 text-[10px] text-muted">
-            Review snapshot {BUSINESS.rating.snapshot}. Ratings can change — see Google
-            for the latest.
+            Review snapshot {BUSINESS.rating.snapshot}. Ratings can change — see
+            Google for the latest.
           </p>
         </div>
       </section>
@@ -547,7 +591,9 @@ export default async function HomePage() {
                 <h2 className="display-lg mt-4">
                   Find the
                   <br />
-                  <span className="serif normal-case text-leaf">yellow shop.</span>
+                  <span className="serif normal-case text-leaf">
+                    yellow shop.
+                  </span>
                 </h2>
                 <p className="mt-4 max-w-[36ch] text-sm leading-relaxed text-muted">
                   Right in the middle of town, a short stroll from the Babinda
@@ -564,7 +610,9 @@ export default async function HomePage() {
                   >
                     <span className="flex items-center gap-3">
                       <MapPin className="text-flame" />
-                      <span className="text-sm font-bold">{BUSINESS.address.display}</span>
+                      <span className="text-sm font-bold">
+                        {BUSINESS.address.display}
+                      </span>
                     </span>
                     <ArrowUpRight className="text-muted transition group-hover:text-ink" />
                   </a>
@@ -574,7 +622,9 @@ export default async function HomePage() {
                   >
                     <span className="flex items-center gap-3">
                       <Phone className="text-flame" />
-                      <span className="text-sm font-bold">{BUSINESS.phone.display}</span>
+                      <span className="text-sm font-bold">
+                        {BUSINESS.phone.display}
+                      </span>
                     </span>
                     <ArrowUpRight className="text-muted transition group-hover:text-ink" />
                   </a>
@@ -598,7 +648,8 @@ export default async function HomePage() {
 
                 <div className="mt-7 flex items-center gap-2 rounded-xl bg-lime/40 px-4 py-3 text-[11px] leading-relaxed text-ink/70">
                   <Leaf className="shrink-0 text-leaf" />
-                  Locals get 15% off with ID. Public holidays carry a 15% surcharge.
+                  Locals get 15% off with ID. Public holidays carry a 15%
+                  surcharge.
                 </div>
               </div>
 
@@ -627,18 +678,24 @@ export default async function HomePage() {
                 <div>
                   <p className="eyebrow text-paper/70">Pickup · 7 days</p>
                   <h2 className="display-xl mt-3 max-w-[13ch] text-paper">
-                    Hungry yet?
+                    Hungry yet ?
                   </h2>
                   <p className="mt-4 max-w-[40ch] text-sm leading-relaxed text-paper/80">
-                    Build your bag, choose a pickup time and let the kitchen do the
-                    rest. No payment online, no waiting in line.
+                    Build your bag, choose a pickup time and let the kitchen do
+                    the rest. No payment online, no waiting in line.
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
-                  <Link href="/menu" className="btn bg-paper text-ink hover:bg-ink hover:text-paper">
+                  <Link
+                    href="/menu"
+                    className="btn bg-paper text-ink hover:bg-ink hover:text-paper"
+                  >
                     Order pickup <ArrowRight />
                   </Link>
-                  <a href={BUSINESS.phone.href} className="btn border border-paper/40 text-paper hover:bg-paper hover:text-ink">
+                  <a
+                    href={BUSINESS.phone.href}
+                    className="btn border border-paper/40 text-paper hover:bg-paper hover:text-ink"
+                  >
                     Call the shop
                   </a>
                 </div>
