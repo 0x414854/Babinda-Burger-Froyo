@@ -138,6 +138,17 @@ export function SiteFooter({ showValueMeal }: { showValueMeal: boolean }) {
             <span>{BUSINESS.offers.publicHolidaySurcharge}</span>
           </div>
         </div>
+        <p className="mt-4 text-center text-[11px] text-paper/60">
+          Powered with 🖤 by{" "}
+          <a
+            href="https://www.arthurbarraud.me"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition hover:text-mango"
+          >
+            Simplitech - Arthur BARRAUD
+          </a>
+        </p>
       </div>
     </footer>
   );
