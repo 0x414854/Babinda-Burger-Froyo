@@ -124,10 +124,23 @@ export function SiteFooter({ showValueMeal }: { showValueMeal: boolean }) {
         </div>
 
         <div className="mt-8 flex flex-col gap-3 border-t border-paper/15 pt-6 text-[11px] text-paper/60 md:flex-row md:items-center md:justify-between">
-          <p>
-            © {year} {BUSINESS.name}. Proudly locally owned in Babinda, Far North
-            Queensland.
-          </p>
+          <div>
+            <p>
+              © {year} {BUSINESS.name}. Proudly locally owned in Babinda, Far North
+              Queensland.
+            </p>
+            <p className="mt-2">
+              Powered with 🖤 by{" "}
+              <a
+                href="https://www.arthurbarraud.me"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition hover:text-mango"
+              >
+                Simplitech - Arthur BARRAUD
+              </a>
+            </p>
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <Link href="/privacy" className="transition hover:text-paper">
               Privacy
@@ -138,17 +151,6 @@ export function SiteFooter({ showValueMeal }: { showValueMeal: boolean }) {
             <span>{BUSINESS.offers.publicHolidaySurcharge}</span>
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] text-paper/60">
-          Powered with 🖤 by{" "}
-          <a
-            href="https://www.arthurbarraud.me"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="transition hover:text-mango"
-          >
-            Simplitech - Arthur BARRAUD
-          </a>
-        </p>
       </div>
     </footer>
   );
